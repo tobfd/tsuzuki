@@ -5,7 +5,7 @@ Tsuzuki (続き, "what comes next") is a native Android client for [AniList](htt
 - App name: **Tsuzuki**, store listing "Tsuzuki for AniList". Never call the app just "AniList" (AniList API terms).
 - Package / applicationId: `com.tobfd.tsuzuki`
 - OAuth redirect: `tsuzuki://auth`
-- minSdk 31 (Android 12), targetSdk and compileSdk 37 (Android 17)
+- minSdk 31 (Android 12), targetSdk 37 and compileSdk 37.1 (Android 17; the minor release 37.1 because Compose 1.13 needs it)
 - Repository: [`tobfd/tsuzuki`](https://github.com/tobfd/tsuzuki). Open source, built Play-Store-ready (`docs/PRODUCT.md`, D1).
 - License: GPL-3.0 (`LICENSE`, kept verbatim; the copyright notice "Copyright (C) 2026 Tobias Schmitt" is in the README and on the licenses screen). Third-party licenses are listed in the app (Settings > About > Open-source licenses).
 

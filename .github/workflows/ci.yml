@@ -45,6 +45,16 @@ jobs:
             grep -qxF "$class -> $class:" "$mapping" || { echo "::error::R8 merged or renamed $class"; exit 1; }
           done
 
+      # Glance creates an ActionCallback (the widget's +1) through its no-argument constructor. If R8
+      # removes that constructor, every tap fails silently in release builds.
+      - name: Check that R8 kept the widget action constructors
+        run: |
+          usage=app/build/outputs/mapping/release/usage.txt
+          class="com.tobfd.tsuzuki.feature.widgets.inprogress.PlusOneAction"
+          if awk -v c="$class:" '$0 == c { inside = 1; next } /^[^ ]/ { inside = 0 } inside && /<init>\(\)$/ { found = 1 } END { exit !found }' "$usage"; then
+            echo "::error::R8 removed the no-argument constructor of $class"; exit 1
+          fi
+
       - name: Upload reports
         if: failure()
         uses: actions/upload-artifact@v7

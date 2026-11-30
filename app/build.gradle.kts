@@ -17,6 +17,11 @@ val releaseVersionCode: Int? = providers.gradleProperty("tsuzuki.versionCode").o
 // build with -Ptsuzuki.updateCheck=false.
 val updateCheck: Boolean = providers.gradleProperty("tsuzuki.updateCheck").orNull?.toBooleanStrict() ?: true
 
+// Preview builds from pull requests (.github/workflows/pr-apk.yml, docs/RELEASING.md) pass
+// -Ptsuzuki.preview=true: the release build (R8 like a real release) as its own app "Tsuzuki Preview",
+// installed next to the real app instead of over it.
+val preview: Boolean = providers.gradleProperty("tsuzuki.preview").orNull?.toBooleanStrict() ?: false
+
 // Signing for releases comes only from environment variables that the release workflow fills from
 // GitHub secrets. Without them (local builds, CI) the release build is unsigned.
 val releaseKeystore: String? = providers.environmentVariable("TSUZUKI_KEYSTORE_FILE").orNull
@@ -28,6 +33,7 @@ android {
         applicationId = "com.tobfd.tsuzuki"
         versionCode = releaseVersionCode ?: 1
         versionName = releaseVersionName ?: "0.1.0"
+        manifestPlaceholders["appLabel"] = "@string/app_name"
     }
 
     signingConfigs {
@@ -53,6 +59,10 @@ android {
                 enable = true
             }
             signingConfig = signingConfigs.findByName("release")
+            if (preview) {
+                applicationIdSuffix = ".preview"
+                manifestPlaceholders["appLabel"] = "@string/app_name_preview"
+            }
         }
     }
 }

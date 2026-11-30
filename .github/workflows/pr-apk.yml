@@ -1,0 +1,146 @@
+name: Preview APK
+
+# Every pull request gets an APK to test on a device (docs/RELEASING.md, Preview APKs): the release
+# build, shrunk by R8 like a real release, as its own app "Tsuzuki Preview" (com.tobfd.tsuzuki.preview)
+# that installs next to the real app. The run attaches it as a plain .apk and links it in a PR comment.
+on:
+  pull_request:
+
+concurrency:
+  group: preview-apk-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Preview APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+
+      # Matches the Gradle daemon JVM in gradle/gradle-daemon-jvm.properties.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      # Read-only: this build carries the real client ID, so it writes nothing into the shared cache.
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+
+      # Secrets reach pull requests from branches of this repository only, not Dependabot's or forks'.
+      # Without them the APK still builds: without the client ID login fails, without the preview key it
+      # is signed with a one-off key, so the previous preview has to be uninstalled first.
+      - name: Client ID and preview keystore
+        id: keys
+        env:
+          ANILIST_CLIENT_ID: ${{ secrets.ANILIST_CLIENT_ID }}
+          PREVIEW_KEYSTORE_BASE64: ${{ secrets.PREVIEW_KEYSTORE_BASE64 }}
+          PREVIEW_KEYSTORE_PASSWORD: ${{ secrets.PREVIEW_KEYSTORE_PASSWORD }}
+        run: |
+          keystore="$RUNNER_TEMP/preview.jks"
+          if [ -n "$ANILIST_CLIENT_ID" ]; then
+            echo "anilist.clientId=$ANILIST_CLIENT_ID" > local.properties
+            echo "login=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No ANILIST_CLIENT_ID secret here: the preview starts, but login won't work."
+            echo "anilist.clientId=0" > local.properties
+            echo "login=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -n "$PREVIEW_KEYSTORE_BASE64" ] && [ -n "$PREVIEW_KEYSTORE_PASSWORD" ]; then
+            echo "$PREVIEW_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+            echo "stable=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No preview keystore secrets: signed with a one-off key, uninstall the previous preview first."
+            keytool -genkeypair -keystore "$keystore" -storetype PKCS12 -alias preview \
+              -storepass one-off-preview -keypass one-off-preview \
+              -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Tsuzuki Preview (one-off)"
+            echo "stable=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # versionCode from the run number, so every preview installs over the one before.
+      - name: Version
+        id: version
+        run: |
+          sha="${{ github.event.pull_request.head.sha }}"
+          echo "name=pr${{ github.event.pull_request.number }}-${sha:0:7}" >> "$GITHUB_OUTPUT"
+          echo "code=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          echo "file=tsuzuki-preview-pr${{ github.event.pull_request.number }}-${sha:0:7}.apk" >> "$GITHUB_OUTPUT"
+
+      # No configuration cache: the keystore password must not end up in a cache entry. No update check:
+      # the preview would offer the real app's release as its update.
+      - name: Build the preview APK
+        env:
+          TSUZUKI_KEYSTORE_FILE: ${{ runner.temp }}/preview.jks
+          TSUZUKI_KEYSTORE_PASSWORD: ${{ steps.keys.outputs.stable == 'true' && secrets.PREVIEW_KEYSTORE_PASSWORD || 'one-off-preview' }}
+          TSUZUKI_KEY_ALIAS: preview
+          TSUZUKI_KEY_PASSWORD: ${{ steps.keys.outputs.stable == 'true' && secrets.PREVIEW_KEYSTORE_PASSWORD || 'one-off-preview' }}
+        run: >
+          ./gradlew :app:assembleRelease --no-configuration-cache
+          -Ptsuzuki.preview=true
+          -Ptsuzuki.updateCheck=false
+          -Ptsuzuki.versionName=${{ steps.version.outputs.name }}
+          -Ptsuzuki.versionCode=${{ steps.version.outputs.code }}
+
+      - name: Check the signature
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk "${{ steps.version.outputs.file }}"
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner"
+          "$apksigner" verify --print-certs "${{ steps.version.outputs.file }}"
+
+      - name: Remove the keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/preview.jks" local.properties
+
+      # Not zipped, so the link downloads the .apk itself (signed in to GitHub).
+      - name: Upload the APK
+        id: upload
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.version.outputs.file }}
+          archive: false
+          retention-days: 14
+
+      - name: Summary
+        run: |
+          {
+            echo "### Preview APK"
+            echo "[${{ steps.version.outputs.file }}](${{ steps.upload.outputs.artifact-url }}): \"Tsuzuki Preview\", installs next to the app."
+            if [ "${{ steps.keys.outputs.login }}" != "true" ]; then echo "- Built without the client ID: login won't work."; fi
+            if [ "${{ steps.keys.outputs.stable }}" != "true" ]; then echo "- One-off key: uninstall the previous preview first."; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # One comment per pull request, updated by every run. Pull requests from Dependabot and forks get a
+      # read-only token, so they only have the link in the run summary.
+      - name: Link the APK in the pull request
+        if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          marker="<!-- tsuzuki-preview-apk -->"
+          body="$marker
+          **Preview APK** for ${{ steps.version.outputs.name }}: [${{ steps.version.outputs.file }}](${{ steps.upload.outputs.artifact-url }})
+
+          Installs as **Tsuzuki Preview** next to the app (release build with R8, no update check). Kept for 14 days.
+          At login Android asks which app opens the AniList link: pick Tsuzuki Preview."
+          if [ "${{ steps.keys.outputs.stable }}" != "true" ]; then
+            body="$body
+
+          Signed with a one-off key (no \`PREVIEW_KEYSTORE_BASE64\` secret): uninstall the previous preview first."
+          fi
+          id="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
+            --jq "[.[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\")))][0].id // empty")"
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" > /dev/null
+          fi

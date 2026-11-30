@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name" translatable="false">Tsuzuki</string>
+    <!-- Launcher name of the preview builds from pull requests (-Ptsuzuki.preview=true). -->
+    <string name="app_name_preview" translatable="false">Tsuzuki Preview</string>
 
     <string name="tab_home">Home</string>
     <string name="tab_lists">Lists</string>

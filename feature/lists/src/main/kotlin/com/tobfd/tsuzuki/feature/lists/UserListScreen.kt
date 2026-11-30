@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,6 +29,7 @@ import androidx.navigation3.runtime.NavKey
 import com.tobfd.tsuzuki.core.designsystem.component.EmptyState
 import com.tobfd.tsuzuki.core.designsystem.component.ErrorState
 import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiBackTopBar
+import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiLoadingIndicator
 import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiSearchField
 import com.tobfd.tsuzuki.core.designsystem.icon.TsuzukiIcons
 import com.tobfd.tsuzuki.core.designsystem.preview.ThemePreviews
@@ -131,7 +131,7 @@ internal fun UserListContent(
                 .padding(top = innerPadding.calculateTopPadding())
         ) {
             when (state) {
-                UserListUiState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                UserListUiState.Loading -> TsuzukiLoadingIndicator(Modifier.align(Alignment.Center))
 
                 is UserListUiState.Error -> ErrorState(
                     title = stringResource(R.string.lists_user_error_title),

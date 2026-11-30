@@ -26,7 +26,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -69,6 +68,7 @@ import coil3.compose.AsyncImage
 import com.tobfd.tsuzuki.core.common.AppError
 import com.tobfd.tsuzuki.core.designsystem.R as DesignR
 import com.tobfd.tsuzuki.core.designsystem.component.ErrorState
+import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiLoadingIndicator
 import com.tobfd.tsuzuki.core.designsystem.icon.TsuzukiIcons
 import com.tobfd.tsuzuki.core.designsystem.theme.TsuzukiSizes
 import com.tobfd.tsuzuki.core.designsystem.theme.TsuzukiSpacing
@@ -179,7 +179,7 @@ internal fun MediaDetailContent(
 
     Box(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
         when (val current = state) {
-            MediaDetailUiState.Loading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            MediaDetailUiState.Loading -> TsuzukiLoadingIndicator(modifier = Modifier.align(Alignment.Center))
 
             is MediaDetailUiState.Error -> ErrorState(
                 title = stringResource(R.string.media_error_title),
@@ -590,6 +590,7 @@ private fun ActionsRow(
         val statusColor = entry?.status?.statusColor()
         Button(
             onClick = onListButton,
+            shapes = ButtonDefaults.shapes(),
             enabled = !state.adding,
             colors = statusColor
                 ?.let { ButtonDefaults.buttonColors(containerColor = it.container, contentColor = it.onContainer) }

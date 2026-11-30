@@ -1,6 +1,7 @@
 package com.tobfd.tsuzuki.core.designsystem.component
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,6 +37,7 @@ fun TsuzukiDatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(
+                shapes = ButtonDefaults.shapes(),
                 onClick = {
                     state.selectedDateMillis?.let { millis ->
                         onConfirm(Instant.ofEpochMilli(millis).atOffset(ZoneOffset.UTC).toLocalDate())
@@ -49,9 +51,9 @@ fun TsuzukiDatePickerDialog(
         dismissButton = {
             Row {
                 if (onRemove != null && removeLabel != null) {
-                    TextButton(onClick = onRemove) { Text(removeLabel) }
+                    TextButton(onClick = onRemove, shapes = ButtonDefaults.shapes()) { Text(removeLabel) }
                 }
-                TextButton(onClick = onDismiss) { Text(dismissLabel) }
+                TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(dismissLabel) }
             }
         }
     ) {

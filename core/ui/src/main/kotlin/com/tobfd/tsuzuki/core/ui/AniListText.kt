@@ -4,6 +4,7 @@ import android.text.Html
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -93,12 +94,12 @@ fun AniListHtmlText(html: String, modifier: Modifier = Modifier, collapsedLines:
         )
         Row {
             if (overflows || expanded) {
-                TextButton(onClick = { expanded = !expanded }) {
+                TextButton(onClick = { expanded = !expanded }, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(if (expanded) R.string.ui_read_less else R.string.ui_read_more))
                 }
             }
             if (hasSpoilers(html)) {
-                TextButton(onClick = { revealed = !revealed }) {
+                TextButton(onClick = { revealed = !revealed }, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(if (revealed) R.string.ui_hide_spoilers else R.string.ui_show_spoilers))
                 }
             }

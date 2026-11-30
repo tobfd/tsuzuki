@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.tobfd.tsuzuki.core.designsystem.R as DesignR
+import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiLoadingIndicator
 import com.tobfd.tsuzuki.core.designsystem.icon.TsuzukiIcons
 import com.tobfd.tsuzuki.core.designsystem.theme.TsuzukiSizes
 import com.tobfd.tsuzuki.core.designsystem.theme.TsuzukiSpacing
@@ -174,7 +175,7 @@ private fun ColumnScope.FilterBody(
             onYearChange = { onDraftChange(draft.copy(year = it)) }
         )
         when (options) {
-            FilterOptionsState.Loading -> CircularProgressIndicator(
+            FilterOptionsState.Loading -> TsuzukiLoadingIndicator(
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             )
 
@@ -188,7 +189,9 @@ private fun ColumnScope.FilterBody(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                TextButton(onClick = onRetryOptions) { Text(stringResource(DesignR.string.designsystem_retry)) }
+                TextButton(onClick = onRetryOptions, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(DesignR.string.designsystem_retry))
+                }
             }
 
             is FilterOptionsState.Loaded -> {
@@ -225,11 +228,11 @@ private fun ColumnScope.FilterBody(
             .padding(horizontal = TsuzukiSpacing.screenMargin, vertical = TsuzukiSpacing.small),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        TextButton(onClick = onReset, enabled = draft.isActive) {
+        TextButton(onClick = onReset, shapes = ButtonDefaults.shapes(), enabled = draft.isActive) {
             Text(stringResource(R.string.browse_filter_reset))
         }
         Spacer(Modifier.weight(1f))
-        Button(onClick = onApply) {
+        Button(onClick = onApply, shapes = ButtonDefaults.shapes()) {
             Text(stringResource(R.string.browse_filter_show))
         }
     }
@@ -282,7 +285,9 @@ private fun YearStepper(year: Int?, currentYear: Int, onYearChange: (Int?) -> Un
                 )
             }
             if (year != null) {
-                TextButton(onClick = { onYearChange(null) }) { Text(stringResource(R.string.browse_filter_clear_year)) }
+                TextButton(onClick = {
+                    onYearChange(null)
+                }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.browse_filter_clear_year)) }
             }
         }
     }

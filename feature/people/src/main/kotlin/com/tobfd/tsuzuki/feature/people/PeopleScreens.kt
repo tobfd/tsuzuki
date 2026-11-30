@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
@@ -51,6 +50,7 @@ import com.tobfd.tsuzuki.core.common.AppError
 import com.tobfd.tsuzuki.core.designsystem.component.ErrorState
 import com.tobfd.tsuzuki.core.designsystem.component.ProgressButton
 import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiBackTopBar
+import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiLoadingIndicator
 import com.tobfd.tsuzuki.core.designsystem.icon.TsuzukiIcons
 import com.tobfd.tsuzuki.core.designsystem.preview.ThemePreviews
 import com.tobfd.tsuzuki.core.designsystem.theme.TsuzukiSpacing
@@ -352,7 +352,7 @@ private fun <T : Any> PersonPage(
     ) { innerPadding ->
         when (state) {
             PersonUiState.Loading -> Box(Modifier.fillMaxSize().padding(innerPadding), Alignment.Center) {
-                CircularProgressIndicator()
+                TsuzukiLoadingIndicator()
             }
 
             is PersonUiState.Error -> Box(Modifier.fillMaxSize().padding(innerPadding), Alignment.Center) {

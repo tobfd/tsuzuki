@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -112,7 +113,9 @@ internal fun OverviewSection(detail: MediaDetail, onOpenMedia: (Int) -> Unit) {
                     )
                 }
                 detail.streamingLinks.forEach { link ->
-                    OutlinedButton(onClick = { uriHandler.openUri(link.url) }) { Text(link.site) }
+                    OutlinedButton(onClick = {
+                        uriHandler.openUri(link.url)
+                    }, shapes = ButtonDefaults.shapes()) { Text(link.site) }
                 }
             }
         }
@@ -169,10 +172,10 @@ private fun Tags(detail: MediaDetail) {
         }
         if (hidden > 0) {
             val moreTags = pluralStringResource(R.plurals.media_more_tags, hidden, hidden)
-            TextButton(onClick = { expanded = true }) { Text(moreTags) }
+            TextButton(onClick = { expanded = true }, shapes = ButtonDefaults.shapes()) { Text(moreTags) }
         }
         if (detail.tags.any { it.isSpoiler }) {
-            TextButton(onClick = { spoilers = !spoilers }) {
+            TextButton(onClick = { spoilers = !spoilers }, shapes = ButtonDefaults.shapes()) {
                 val label = if (spoilers) R.string.media_hide_spoiler_tags else R.string.media_show_spoiler_tags
                 Text(stringResource(label))
             }

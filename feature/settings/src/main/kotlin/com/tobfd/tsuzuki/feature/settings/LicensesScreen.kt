@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -168,6 +169,7 @@ internal fun LicensesContent(
                     val text = openTexts[license]
                     TextButton(
                         onClick = { onToggle(license) },
+                        shapes = ButtonDefaults.shapes(),
                         modifier = Modifier
                             .centeredMaxWidth()
                             .padding(horizontal = TsuzukiSpacing.small)

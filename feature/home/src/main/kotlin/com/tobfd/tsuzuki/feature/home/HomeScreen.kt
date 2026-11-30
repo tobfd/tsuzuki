@@ -22,9 +22,9 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -62,6 +62,7 @@ import com.tobfd.tsuzuki.core.designsystem.component.PlusOneButton
 import com.tobfd.tsuzuki.core.designsystem.component.ProgressButton
 import com.tobfd.tsuzuki.core.designsystem.component.SectionHeader
 import com.tobfd.tsuzuki.core.designsystem.component.SegmentedToggle
+import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiLoadingIndicator
 import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiPullToRefresh
 import com.tobfd.tsuzuki.core.designsystem.icon.TsuzukiIcons
 import com.tobfd.tsuzuki.core.designsystem.preview.ThemePreviews
@@ -381,7 +382,7 @@ private fun FeedFooter(
                 )
             }
 
-            feed.isLoading -> CircularProgressIndicator()
+            feed.isLoading -> TsuzukiLoadingIndicator()
 
             feed.error != null -> FeedError(feed.error, onRetry)
 
@@ -404,7 +405,7 @@ private fun FeedError(error: AppError, onRetry: () -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        TextButton(onClick = onRetry) { Text(stringResource(R.string.home_retry)) }
+        TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.home_retry)) }
     }
 }
 
@@ -492,7 +493,9 @@ private fun UpdateCard(
                 )
                 Text(text = stringResource(R.string.home_update_text), style = MaterialTheme.typography.bodyMedium)
             }
-            TextButton(onClick = onDownload) { Text(stringResource(R.string.home_update_download)) }
+            TextButton(onClick = onDownload, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.home_update_download))
+            }
             IconButton(onClick = onDismiss) {
                 Icon(
                     painter = painterResource(TsuzukiIcons.Close),
@@ -548,7 +551,9 @@ private fun UpNextRow(entry: MediaListEntry, onClick: () -> Unit, onStart: () ->
                 overflow = TextOverflow.Ellipsis
             )
         }
-        FilledTonalButton(onClick = onStart) { Text(stringResource(com.tobfd.tsuzuki.core.ui.R.string.ui_list_start)) }
+        FilledTonalButton(onClick = onStart, shapes = ButtonDefaults.shapes()) {
+            Text(stringResource(com.tobfd.tsuzuki.core.ui.R.string.ui_list_start))
+        }
     }
 }
 

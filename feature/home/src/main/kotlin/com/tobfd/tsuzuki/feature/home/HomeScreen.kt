@@ -3,6 +3,7 @@ package com.tobfd.tsuzuki.feature.home
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -52,6 +54,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -235,107 +238,114 @@ private fun HomeList(
     val gridState = rememberLazyStaggeredGridState()
     ScrollToTopOnTabReselect(gridState)
 
-    // One column of activity cards on phones; on tablets the feed fills two or more columns,
-    // staggered so short and long posts don't leave gaps.
-    LazyVerticalStaggeredGrid(
-        columns = StaggeredGridCells.Adaptive(TsuzukiSizes.feedGridMinWidth),
-        state = gridState,
-        contentPadding = PaddingValues(
-            start = start,
-            end = end,
-            top = contentPadding.calculateTopPadding(),
-            bottom = contentPadding.calculateBottomPadding()
-        ),
-        horizontalArrangement = Arrangement.spacedBy(TsuzukiSpacing.cardGap),
-        verticalItemSpacing = TsuzukiSpacing.cardGap,
-        modifier = Modifier.fillMaxSize()
-    ) {
-        // One item for everything above the feed: sections that fill in later (Room, the trending
-        // row) then grow the list at the top instead of pushing the first visible item away. It
-        // reaches under the grid's side padding so its rows scroll from edge to edge.
-        item(key = "top", span = StaggeredGridItemSpan.FullLine) {
-            Column(
-                modifier = Modifier.bleedHorizontally(start, end),
-                verticalArrangement = Arrangement.spacedBy(TsuzukiSpacing.cardGap)
-            ) {
-                state.update?.let { update ->
-                    UpdateCard(
-                        update = update,
-                        onDownload = { onDownloadUpdate(update) },
-                        onDismiss = { onDismissUpdate(update) },
-                        modifier = horizontal.padding(top = TsuzukiSpacing.small)
-                    )
-                }
-                if (state.inProgress.isNotEmpty()) {
-                    SectionHeader(
-                        title = stringResource(R.string.home_in_progress),
-                        onSeeAllClick = onSeeAllLists,
-                        modifier = horizontal
-                    )
-                    LazyRow(
-                        contentPadding = PaddingValues(start = start, end = end),
-                        horizontalArrangement = Arrangement.spacedBy(TsuzukiSpacing.cardGap)
-                    ) {
-                        items(state.inProgress, key = { it.id }) { entry ->
-                            InProgressCard(
+    // While the feed shows no cards (switching between Following and Global, the first load, empty
+    // or failed), its footer is at least as tall as the grid. Otherwise the list would get shorter
+    // than the place it is scrolled to and jump up, taking the toggle away from under the finger.
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val feedMinHeight = if (state.feed.activities.isEmpty()) maxHeight else Dp.Unspecified
+        // One column of activity cards on phones; on tablets the feed fills two or more columns,
+        // staggered so short and long posts don't leave gaps.
+        LazyVerticalStaggeredGrid(
+            columns = StaggeredGridCells.Adaptive(TsuzukiSizes.feedGridMinWidth),
+            state = gridState,
+            contentPadding = PaddingValues(
+                start = start,
+                end = end,
+                top = contentPadding.calculateTopPadding(),
+                bottom = contentPadding.calculateBottomPadding()
+            ),
+            horizontalArrangement = Arrangement.spacedBy(TsuzukiSpacing.cardGap),
+            verticalItemSpacing = TsuzukiSpacing.cardGap,
+            modifier = Modifier.fillMaxSize()
+        ) {
+            // One item for everything above the feed: sections that fill in later (Room, the trending
+            // row) then grow the list at the top instead of pushing the first visible item away. It
+            // reaches under the grid's side padding so its rows scroll from edge to edge.
+            item(key = "top", span = StaggeredGridItemSpan.FullLine) {
+                Column(
+                    modifier = Modifier.bleedHorizontally(start, end),
+                    verticalArrangement = Arrangement.spacedBy(TsuzukiSpacing.cardGap)
+                ) {
+                    state.update?.let { update ->
+                        UpdateCard(
+                            update = update,
+                            onDownload = { onDownloadUpdate(update) },
+                            onDismiss = { onDismissUpdate(update) },
+                            modifier = horizontal.padding(top = TsuzukiSpacing.small)
+                        )
+                    }
+                    if (state.inProgress.isNotEmpty()) {
+                        SectionHeader(
+                            title = stringResource(R.string.home_in_progress),
+                            onSeeAllClick = onSeeAllLists,
+                            modifier = horizontal
+                        )
+                        LazyRow(
+                            contentPadding = PaddingValues(start = start, end = end),
+                            horizontalArrangement = Arrangement.spacedBy(TsuzukiSpacing.cardGap)
+                        ) {
+                            items(state.inProgress, key = { it.id }) { entry ->
+                                InProgressCard(
+                                    entry = entry,
+                                    onClick = { onEditEntry(entry.mediaId) },
+                                    onPlusOne = { onPlusOne(entry.id) },
+                                    modifier = Modifier.animateItem()
+                                )
+                            }
+                        }
+                    }
+                    if (state.upNext.isNotEmpty()) {
+                        SectionHeader(
+                            title = stringResource(R.string.home_up_next),
+                            modifier = horizontal.padding(top = TsuzukiSpacing.large)
+                        )
+                        state.upNext.forEach { entry ->
+                            UpNextRow(
                                 entry = entry,
-                                onClick = { onEditEntry(entry.mediaId) },
-                                onPlusOne = { onPlusOne(entry.id) },
-                                modifier = Modifier.animateItem()
+                                onClick = { onOpenMedia(entry.mediaId) },
+                                onStart = { onStart(entry.id) },
+                                modifier = horizontal
                             )
                         }
                     }
-                }
-                if (state.upNext.isNotEmpty()) {
-                    SectionHeader(
-                        title = stringResource(R.string.home_up_next),
-                        modifier = horizontal.padding(top = TsuzukiSpacing.large)
-                    )
-                    state.upNext.forEach { entry ->
-                        UpNextRow(
-                            entry = entry,
-                            onClick = { onOpenMedia(entry.mediaId) },
-                            onStart = { onStart(entry.id) },
-                            modifier = horizontal
+                    if (state.trending.isNotEmpty()) {
+                        SectionHeader(
+                            title = stringResource(R.string.home_trending),
+                            modifier = horizontal.padding(top = TsuzukiSpacing.large)
                         )
-                    }
-                }
-                if (state.trending.isNotEmpty()) {
-                    SectionHeader(
-                        title = stringResource(R.string.home_trending),
-                        modifier = horizontal.padding(top = TsuzukiSpacing.large)
-                    )
-                    LazyRow(
-                        contentPadding = PaddingValues(start = start, end = end),
-                        horizontalArrangement = Arrangement.spacedBy(TsuzukiSpacing.cardGap)
-                    ) {
-                        items(state.trending, key = { it.id }) { media ->
-                            MediaCoverCard(media = media, onClick = { onOpenMedia(media.id) })
+                        LazyRow(
+                            contentPadding = PaddingValues(start = start, end = end),
+                            horizontalArrangement = Arrangement.spacedBy(TsuzukiSpacing.cardGap)
+                        ) {
+                            items(state.trending, key = { it.id }) { media ->
+                                MediaCoverCard(media = media, onClick = { onOpenMedia(media.id) })
+                            }
                         }
                     }
+                    FeedHeader(
+                        state = state,
+                        onFeedScopeSelected = onFeedScopeSelected,
+                        modifier = horizontal.padding(top = TsuzukiSpacing.large)
+                    )
                 }
-                FeedHeader(
-                    state = state,
-                    onFeedScopeSelected = onFeedScopeSelected,
-                    modifier = horizontal.padding(top = TsuzukiSpacing.large)
+            }
+            items(state.feed.activities, key = { "activity-${it.id}" }) { activity ->
+                ActivityCard(
+                    activity = activity.withLike(state.likes[activity.id]),
+                    onLikeClick = { onToggleLike(activity) },
+                    onUserClick = { onOpenUser(activity.user.id, activity.user.name) },
+                    onMediaClick = onOpenMedia
                 )
             }
-        }
-        items(state.feed.activities, key = { "activity-${it.id}" }) { activity ->
-            ActivityCard(
-                activity = activity.withLike(state.likes[activity.id]),
-                onLikeClick = { onToggleLike(activity) },
-                onUserClick = { onOpenUser(activity.user.id, activity.user.name) },
-                onMediaClick = onOpenMedia
-            )
-        }
-        item(key = "feedFooter", span = StaggeredGridItemSpan.FullLine) {
-            FeedFooter(
-                feed = state.feed,
-                isGuest = state.isGuest,
-                onLoadMore = onLoadMore,
-                onRetry = onRetryFeed
-            )
+            item(key = "feedFooter", span = StaggeredGridItemSpan.FullLine) {
+                FeedFooter(
+                    feed = state.feed,
+                    isGuest = state.isGuest,
+                    onLoadMore = onLoadMore,
+                    onRetry = onRetryFeed,
+                    minHeight = feedMinHeight
+                )
+            }
         }
     }
 }
@@ -358,20 +368,26 @@ private fun FeedHeader(state: HomeUiState, onFeedScopeSelected: (FeedScope) -> U
     }
 }
 
-/** Below the cards: "Load more", or the first page loading, failed (with retry) or empty. */
+/**
+ * Below the cards: "Load more", or the first page loading, failed (with retry) or empty. [minHeight]
+ * keeps the list from getting shorter while there are no cards; the content then sits at its top,
+ * right under the toggle.
+ */
 @Composable
 private fun FeedFooter(
     feed: FeedUiState,
     isGuest: Boolean,
     onLoadMore: () -> Unit,
     onRetry: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    minHeight: Dp = Dp.Unspecified
 ) {
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .heightIn(min = minHeight)
             .padding(vertical = TsuzukiSpacing.large),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.TopCenter
     ) {
         when {
             feed.activities.isNotEmpty() -> if (feed.hasMore) {

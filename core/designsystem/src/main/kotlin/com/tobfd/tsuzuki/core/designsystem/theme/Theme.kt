@@ -3,7 +3,8 @@ package com.tobfd.tsuzuki.core.designsystem.theme
 import android.content.Context
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -36,8 +37,9 @@ private const val PURE_BLACK_CONTAINER_MIX = 0.6f
  * scale and shapes, and [TsuzukiTheme.statusColors]. [pureBlack] makes the dark theme's background black
  * (AMOLED); the light theme ignores it.
  *
- * Motion uses Material's standard scheme: the M3 Expressive motion scheme (`MotionScheme`,
- * `MaterialExpressiveTheme`) is internal in material3 1.4.0 and only public in the 1.5 alphas.
+ * Material 3 Expressive (material3 1.5): [MaterialExpressiveTheme] with the expressive motion scheme,
+ * so components move with its springs (sheets, switches, buttons, navigation, indicators). Screen
+ * transitions keep their own M3 tokens ([TsuzukiTransitions]).
  */
 @Composable
 fun TsuzukiTheme(
@@ -56,10 +58,11 @@ fun TsuzukiTheme(
     val statusColors = if (darkTheme) DarkStatusColors else LightStatusColors
 
     CompositionLocalProvider(LocalStatusColors provides statusColors) {
-        MaterialTheme(
+        MaterialExpressiveTheme(
             colorScheme = colorScheme,
-            typography = TsuzukiTypography,
+            motionScheme = MotionScheme.expressive(),
             shapes = TsuzukiShapes,
+            typography = TsuzukiTypography,
             content = content
         )
     }

@@ -16,14 +16,16 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
@@ -46,6 +48,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -150,6 +153,9 @@ internal class SettingsActions(
 
 /** Taps on the version that open the debug catalog. */
 internal const val CATALOG_TAPS = 7
+
+/** "Check for updates" and "Check automatically" in the About group. */
+private const val UPDATE_ROWS = 2
 
 @Composable
 private fun rememberAppVersion(): String {
@@ -283,12 +289,15 @@ private fun AppearanceSection(state: SettingsUiState, actions: SettingsActions) 
                 .fillMaxWidth()
                 .padding(horizontal = TsuzukiSpacing.screenMargin, vertical = TsuzukiSpacing.small)
         )
-        SwitchRow(
-            title = stringResource(R.string.settings_pure_black),
-            supporting = stringResource(R.string.settings_pure_black_summary),
-            checked = appearance.pureBlack,
-            onCheckedChange = actions.onPureBlackChange
-        )
+        SettingsGroup(modifier = Modifier.padding(top = TsuzukiSpacing.small)) {
+            SwitchRow(
+                title = stringResource(R.string.settings_pure_black),
+                supporting = stringResource(R.string.settings_pure_black_summary),
+                checked = appearance.pureBlack,
+                onCheckedChange = actions.onPureBlackChange,
+                position = RowPosition(index = 0, count = 1)
+            )
+        }
     }
 }
 
@@ -299,11 +308,14 @@ private fun LanguageSection(state: SettingsUiState, appLanguage: AppLanguage?, a
     var choosingLanguage by rememberSaveable { mutableStateOf(false) }
     SettingsSection(stringResource(R.string.settings_section_language)) {
         if (appLanguage != null) {
-            ClickableRow(
-                title = stringResource(R.string.settings_app_language),
-                supporting = stringResource(appLanguage.labelRes()),
-                onClick = { choosingLanguage = true }
-            )
+            SettingsGroup {
+                ClickableRow(
+                    title = stringResource(R.string.settings_app_language),
+                    supporting = stringResource(appLanguage.labelRes()),
+                    onClick = { choosingLanguage = true },
+                    position = RowPosition(index = 0, count = 1)
+                )
+            }
         }
         if (options != null) {
             val selected = TitleLanguages.indexOf(options.titleLanguage.plain())
@@ -365,30 +377,34 @@ private fun ContentSection(state: SettingsUiState, actions: SettingsActions) {
     val options = state.options ?: return
     var choosingFormat by rememberSaveable { mutableStateOf(false) }
     SettingsSection(stringResource(R.string.settings_section_content)) {
-        ClickableRow(
-            title = stringResource(R.string.settings_score_format),
-            supporting = stringResource(options.scoreFormat.labelRes()),
-            enabled = !state.savingOptions,
-            onClick = { choosingFormat = true }
-        )
-        SwitchRow(
-            title = stringResource(R.string.settings_adult_content),
-            supporting = stringResource(
-                if (options.displayAdultContent) {
-                    R.string.settings_adult_content_summary_on
-                } else {
-                    R.string.settings_adult_content_summary
-                }
-            ),
-            checked = options.displayAdultContent,
-            enabled = !state.savingOptions,
-            onCheckedChange = actions.onAdultContentChange
-        )
+        SettingsGroup {
+            ClickableRow(
+                title = stringResource(R.string.settings_score_format),
+                supporting = stringResource(options.scoreFormat.labelRes()),
+                enabled = !state.savingOptions,
+                onClick = { choosingFormat = true },
+                position = RowPosition(index = 0, count = 2)
+            )
+            SwitchRow(
+                title = stringResource(R.string.settings_adult_content),
+                supporting = stringResource(
+                    if (options.displayAdultContent) {
+                        R.string.settings_adult_content_summary_on
+                    } else {
+                        R.string.settings_adult_content_summary
+                    }
+                ),
+                checked = options.displayAdultContent,
+                enabled = !state.savingOptions,
+                onCheckedChange = actions.onAdultContentChange,
+                position = RowPosition(index = 1, count = 2)
+            )
+        }
         Text(
             text = stringResource(R.string.settings_synced_with_anilist),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = TsuzukiSpacing.screenMargin)
+            modifier = Modifier.padding(horizontal = TsuzukiSpacing.screenMargin, vertical = TsuzukiSpacing.small)
         )
     }
     if (choosingFormat) {
@@ -410,11 +426,14 @@ private fun ContentSection(state: SettingsUiState, actions: SettingsActions) {
 @Composable
 private fun NotificationsSection(onOpenNotificationSettings: () -> Unit) {
     SettingsSection(stringResource(R.string.settings_section_notifications)) {
-        ClickableRow(
-            title = stringResource(R.string.settings_notifications),
-            supporting = stringResource(R.string.settings_notifications_supporting),
-            onClick = onOpenNotificationSettings
-        )
+        SettingsGroup {
+            ClickableRow(
+                title = stringResource(R.string.settings_notifications),
+                supporting = stringResource(R.string.settings_notifications_supporting),
+                onClick = onOpenNotificationSettings,
+                position = RowPosition(index = 0, count = 1)
+            )
+        }
     }
 }
 
@@ -423,17 +442,22 @@ private fun AccountSection(viewer: Viewer?, onLogOut: () -> Unit) {
     var confirmingLogOut by rememberSaveable { mutableStateOf(false) }
     SettingsSection(stringResource(R.string.settings_section_account)) {
         if (viewer != null) {
-            ListItem(
-                headlineContent = { Text(viewer.name) },
-                supportingContent = { Text(stringResource(R.string.settings_logged_in_with_anilist)) },
-                leadingContent = {
-                    UserAvatar(avatarUrl = viewer.avatarUrl, name = viewer.name, size = TsuzukiSizes.minTouchTarget)
-                },
-                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface)
-            )
+            SettingsGroup {
+                SegmentedListItem(
+                    shapes = rowShapes(RowPosition(index = 0, count = 1)),
+                    colors = settingsRowColors(),
+                    supportingContent = { Text(stringResource(R.string.settings_logged_in_with_anilist)) },
+                    leadingContent = {
+                        UserAvatar(avatarUrl = viewer.avatarUrl, name = viewer.name, size = TsuzukiSizes.minTouchTarget)
+                    }
+                ) {
+                    Text(viewer.name)
+                }
+            }
             OutlinedButton(
                 onClick = { confirmingLogOut = true },
-                modifier = Modifier.padding(horizontal = TsuzukiSpacing.screenMargin)
+                shapes = ButtonDefaults.shapes(),
+                modifier = Modifier.padding(horizontal = TsuzukiSpacing.screenMargin, vertical = TsuzukiSpacing.small)
             ) {
                 Icon(painter = painterResource(TsuzukiIcons.Logout), contentDescription = null)
                 Text(
@@ -449,6 +473,7 @@ private fun AccountSection(viewer: Viewer?, onLogOut: () -> Unit) {
             )
             Button(
                 onClick = onLogOut,
+                shapes = ButtonDefaults.shapes(),
                 modifier = Modifier.padding(horizontal = TsuzukiSpacing.screenMargin, vertical = TsuzukiSpacing.small)
             ) {
                 Text(stringResource(R.string.settings_log_in))
@@ -461,13 +486,18 @@ private fun AccountSection(viewer: Viewer?, onLogOut: () -> Unit) {
             title = { Text(stringResource(R.string.settings_log_out_title)) },
             text = { Text(stringResource(R.string.settings_log_out_message)) },
             confirmButton = {
-                TextButton(onClick = {
-                    confirmingLogOut = false
-                    onLogOut()
-                }) { Text(stringResource(R.string.settings_log_out)) }
+                TextButton(
+                    onClick = {
+                        confirmingLogOut = false
+                        onLogOut()
+                    },
+                    shapes = ButtonDefaults.shapes()
+                ) { Text(stringResource(R.string.settings_log_out)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmingLogOut = false }) { Text(stringResource(R.string.settings_cancel)) }
+                TextButton(onClick = { confirmingLogOut = false }, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(R.string.settings_cancel))
+                }
             }
         )
     }
@@ -500,13 +530,16 @@ private fun AboutSection(appVersion: String, updates: UpdateSettings?, actions: 
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = TsuzukiSpacing.screenMargin, vertical = TsuzukiSpacing.extraSmall)
         )
-        HorizontalDivider(modifier = Modifier.padding(top = TsuzukiSpacing.small))
-        if (updates != null) UpdateRows(updates, actions)
-        ClickableRow(
-            title = stringResource(R.string.settings_licenses),
-            supporting = null,
-            onClick = actions.onOpenLicenses
-        )
+        SettingsGroup(modifier = Modifier.padding(top = TsuzukiSpacing.small)) {
+            val count = if (updates != null) UPDATE_ROWS + 1 else 1
+            if (updates != null) UpdateRows(updates, actions, count)
+            ClickableRow(
+                title = stringResource(R.string.settings_licenses),
+                supporting = null,
+                onClick = actions.onOpenLicenses,
+                position = RowPosition(index = count - 1, count = count)
+            )
+        }
     }
 }
 
@@ -515,7 +548,7 @@ private fun AboutSection(appVersion: String, updates: UpdateSettings?, actions: 
  * and the switch for the automatic check.
  */
 @Composable
-private fun UpdateRows(updates: UpdateSettings, actions: SettingsActions) {
+private fun UpdateRows(updates: UpdateSettings, actions: SettingsActions, groupSize: Int) {
     val uriHandler = LocalUriHandler.current
     val check = updates.check
     ClickableRow(
@@ -530,46 +563,104 @@ private fun UpdateRows(updates: UpdateSettings, actions: SettingsActions) {
         onClick = {
             if (check is UpdateCheck.Available) uriHandler.openUri(check.update.url) else actions.onCheckForUpdates()
         },
-        enabled = check != UpdateCheck.Checking
+        enabled = check != UpdateCheck.Checking,
+        position = RowPosition(index = 0, count = groupSize)
     )
     SwitchRow(
         title = stringResource(R.string.settings_update_auto),
         supporting = stringResource(R.string.settings_update_auto_supporting),
         checked = updates.autoCheck,
-        onCheckedChange = actions.onAutoUpdateCheckChange
+        onCheckedChange = actions.onAutoUpdateCheckChange,
+        position = RowPosition(index = 1, count = groupSize)
     )
+}
+
+/** Where a row sits in its [SettingsGroup]: the first and last rows get the group's round corners. */
+private data class RowPosition(val index: Int, val count: Int)
+
+/**
+ * Rows that belong together, as M3 Expressive segmented list items (material3 1.5, the look of
+ * Android 16's own settings): one rounded container per row, a small gap between them, and the outer
+ * corners of the group rounder than the inner ones.
+ */
+@Composable
+private fun SettingsGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = modifier.padding(horizontal = TsuzukiSpacing.screenMargin),
+        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+        content = content
+    )
+}
+
+/**
+ * The rows on `surfaceContainer`, so they stand out from the screen's `surface` (the segmented list
+ * default is `surface`, meant for a container background). A switch that is on doesn't color its
+ * row: the switch shows the state.
+ */
+@Composable
+private fun settingsRowColors(): ListItemColors {
+    val colors = MaterialTheme.colorScheme
+    return ListItemDefaults.segmentedColors(
+        containerColor = colors.surfaceContainer,
+        selectedContainerColor = colors.surfaceContainer,
+        selectedContentColor = colors.onSurface,
+        selectedSupportingContentColor = colors.onSurfaceVariant,
+        selectedTrailingContentColor = colors.onSurfaceVariant
+    )
+}
+
+/**
+ * The segmented shapes for [position]. A switch that is on keeps its corners (the default rounds a
+ * selected row fully, which would break the group); pressing still morphs them.
+ */
+@Composable
+private fun rowShapes(position: RowPosition): ListItemShapes {
+    val shapes = ListItemDefaults.segmentedShapes(index = position.index, count = position.count)
+    return shapes.copy(selectedShape = shapes.shape)
 }
 
 @Composable
-private fun ClickableRow(title: String, supporting: String?, onClick: () -> Unit, enabled: Boolean = true) {
-    ListItem(
-        headlineContent = { Text(title) },
+private fun ClickableRow(
+    title: String,
+    supporting: String?,
+    onClick: () -> Unit,
+    position: RowPosition,
+    enabled: Boolean = true
+) {
+    SegmentedListItem(
+        onClick = onClick,
+        shapes = rowShapes(position),
+        enabled = enabled,
         supportingContent = supporting?.let { { Text(it) } },
-        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = Modifier.selectable(selected = false, enabled = enabled, role = Role.Button, onClick = onClick)
-    )
+        colors = settingsRowColors(),
+        modifier = Modifier.semantics { role = Role.Button }
+    ) {
+        Text(title)
+    }
 }
 
+/** A row with a switch; the whole row toggles it, and TalkBack reads it as one switch. */
 @Composable
 private fun SwitchRow(
     title: String,
     supporting: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    position: RowPosition,
     enabled: Boolean = true
 ) {
-    ListItem(
-        headlineContent = { Text(title) },
+    SegmentedListItem(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        shapes = rowShapes(position),
+        enabled = enabled,
         supportingContent = { Text(supporting) },
         trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
-        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = Modifier.selectable(
-            selected = checked,
-            enabled = enabled,
-            role = Role.Switch,
-            onClick = { onCheckedChange(!checked) }
-        )
-    )
+        colors = settingsRowColors(),
+        modifier = Modifier.semantics { role = Role.Switch }
+    ) {
+        Text(title)
+    }
 }
 
 @Composable
@@ -606,7 +697,9 @@ private fun <T> ChoiceDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) }
+            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.settings_cancel))
+            }
         }
     )
 }

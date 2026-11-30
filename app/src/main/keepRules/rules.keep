@@ -1,6 +1,6 @@
 # R8 full mode for release builds. The libraries ship their own keep rules (kotlinx.serialization
 # for the Navigation 3 route keys, WorkManager for the workers, Room, Hilt, Tink, Apollo, Glance);
-# the app needs none of its own beyond readable crash stack traces.
+# the app adds readable crash stack traces and the Glance rules below, which Glance's own lack.
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
 
@@ -9,3 +9,11 @@
 # of one widget redrew all of them with its own content (issue #18). Keeping them stops the merging
 # and also keeps their names stable across releases, which Glance stores per receiver.
 -keep class * extends androidx.glance.appwidget.GlanceAppWidget
+
+# Glance runs an ActionCallback (the widget's +1, PlusOneAction) by creating it through reflection:
+# Class.forName(name).getDeclaredConstructor().newInstance(). Glance's own rule keeps only the class,
+# and R8 full mode doesn't keep a kept class's default constructor implicitly, so R8 removed it and
+# every +1 tap on the "In Progress" widget failed silently in release builds.
+-keep class * extends androidx.glance.appwidget.action.ActionCallback {
+    <init>();
+}

@@ -11,11 +11,12 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 /** SDK levels shared by every Android module (docs/PRODUCT.md, D6), from `[versions]` in libs.versions.toml. */
-internal class TsuzukiSdk(val compile: Int, val target: Int, val min: Int)
+internal class TsuzukiSdk(val compile: Int, val compileMinor: Int, val target: Int, val min: Int)
 
 internal val Project.tsuzukiSdk: TsuzukiSdk
     get() = TsuzukiSdk(
         compile = libs.intVersion("compileSdk"),
+        compileMinor = libs.intVersion("compileSdkMinor"),
         target = libs.intVersion("targetSdk"),
         min = libs.intVersion("minSdk")
     )
@@ -28,7 +29,7 @@ private val javaVersion = JavaVersion.VERSION_17
  */
 internal fun Project.configureKotlinAndroid(commonExtension: CommonExtension) {
     commonExtension.apply {
-        compileSdk { version = release(tsuzukiSdk.compile) }
+        compileSdk { version = release(tsuzukiSdk.compile) { minorApiLevel = tsuzukiSdk.compileMinor } }
         defaultConfig.minSdk = tsuzukiSdk.min
         defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

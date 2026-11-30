@@ -1,6 +1,8 @@
 [versions]
 # Android SDK levels (docs/PRODUCT.md, D6); build-logic and the README's Min SDK badge read them here.
 compileSdk = "37"
+# Minor SDK release on top of compileSdk (Android 17 QPR, 37.1): Compose 1.13 needs it to compile.
+compileSdkMinor = "1"
 targetSdk = "37"
 minSdk = "31"
 

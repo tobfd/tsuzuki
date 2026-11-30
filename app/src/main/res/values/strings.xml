@@ -1,5 +1,8 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">Tsuzuki</string>
+    <!-- Launcher name of the preview builds from pull requests (-Ptsuzuki.preview=true). Only the
+         preview build's manifest placeholder uses it, which lint can't see. -->
+    <string name="app_name_preview" translatable="false" tools:ignore="UnusedResources">Tsuzuki Preview</string>
 
     <string name="tab_home">Home</string>
     <string name="tab_lists">Lists</string>

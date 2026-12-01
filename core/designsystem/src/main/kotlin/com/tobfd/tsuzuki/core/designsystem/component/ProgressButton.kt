@@ -2,6 +2,7 @@ package com.tobfd.tsuzuki.core.designsystem.component
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LocalContentColor
@@ -27,6 +28,7 @@ fun ProgressButton(text: String, loading: Boolean, onClick: () -> Unit, modifier
     val loadingDescription = stringResource(R.string.designsystem_loading)
     FilledTonalButton(
         onClick = { if (!loading) onClick() },
+        shapes = ButtonDefaults.shapes(),
         modifier = modifier.semantics { if (loading) stateDescription = loadingDescription }
     ) {
         Box(contentAlignment = Alignment.Center) {

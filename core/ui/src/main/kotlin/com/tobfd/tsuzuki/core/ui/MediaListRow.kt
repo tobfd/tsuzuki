@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -112,7 +113,7 @@ fun MediaListRow(
                     completesEntry = total != null && entry.progress + 1 >= total
                 )
 
-                canStart -> FilledTonalButton(onClick = onStart) { Text(startLabel) }
+                canStart -> FilledTonalButton(onClick = onStart, shapes = ButtonDefaults.shapes()) { Text(startLabel) }
             }
         }
     }

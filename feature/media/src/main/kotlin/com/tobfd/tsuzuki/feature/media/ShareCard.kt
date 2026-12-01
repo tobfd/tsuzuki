@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -148,8 +149,11 @@ private fun ShareDialog(state: MediaDetailUiState.Content, entry: MediaListEntry
                         .aspectRatio(format.ratio)
                 )
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = onDone) { Text(stringResource(R.string.media_share_cancel)) }
+                    TextButton(onClick = onDone, shapes = ButtonDefaults.shapes()) {
+                        Text(stringResource(R.string.media_share_cancel))
+                    }
                     Button(
+                        shapes = ButtonDefaults.shapes(),
                         enabled = !working && (coverLoaded || state.detail.coverUrl == null),
                         onClick = {
                             working = true

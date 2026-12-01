@@ -24,6 +24,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
@@ -233,6 +234,7 @@ fun ListEditorContent(state: ListEditorUiState.Editing, actions: ListEditorActio
         ) {
             TextButton(
                 onClick = { confirmRemove = true },
+                shapes = ButtonDefaults.shapes(),
                 enabled = !state.saving,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
             ) {
@@ -241,6 +243,7 @@ fun ListEditorContent(state: ListEditorUiState.Editing, actions: ListEditorActio
             Box(Modifier.weight(1f))
             Button(
                 onClick = actions.onSave,
+                shapes = ButtonDefaults.shapes(),
                 enabled =
                     !state.saving && state.errors.values.none { it is FieldError.TooHigh }
             ) {
@@ -248,9 +251,10 @@ fun ListEditorContent(state: ListEditorUiState.Editing, actions: ListEditorActio
                     val savingLabel = stringResource(R.string.lists_editor_saving)
                     CircularProgressIndicator(
                         modifier = Modifier
-                            .size(18.dp)
+                            .size(TsuzukiSizes.buttonProgress)
                             .semantics { contentDescription = savingLabel },
-                        strokeWidth = 2.dp
+                        color = LocalContentColor.current,
+                        strokeWidth = TsuzukiSizes.buttonProgressStroke
                     )
                 } else {
                     Text(stringResource(R.string.lists_editor_save))
@@ -266,6 +270,7 @@ fun ListEditorContent(state: ListEditorUiState.Editing, actions: ListEditorActio
             text = { Text(stringResource(R.string.lists_editor_remove_message)) },
             confirmButton = {
                 TextButton(
+                    shapes = ButtonDefaults.shapes(),
                     onClick = {
                         confirmRemove = false
                         actions.onRemove()
@@ -276,7 +281,9 @@ fun ListEditorContent(state: ListEditorUiState.Editing, actions: ListEditorActio
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmRemove = false }) { Text(stringResource(R.string.lists_editor_cancel)) }
+                TextButton(onClick = {
+                    confirmRemove = false
+                }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.lists_editor_cancel)) }
             }
         )
     }
@@ -311,7 +318,9 @@ private fun Header(state: ListEditorUiState.Editing, onOpenDetails: () -> Unit) 
                 )
             }
         }
-        TextButton(onClick = onOpenDetails) { Text(stringResource(R.string.lists_editor_details)) }
+        TextButton(onClick = onOpenDetails, shapes = ButtonDefaults.shapes()) {
+            Text(stringResource(R.string.lists_editor_details))
+        }
     }
 }
 
@@ -591,7 +600,7 @@ private fun DateField(label: String, date: FuzzyDate?, onDateChange: (FuzzyDate?
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(text = label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            TextButton(onClick = { picking = true }) {
+            TextButton(onClick = { picking = true }, shapes = ButtonDefaults.shapes()) {
                 Icon(
                     painter = painterResource(TsuzukiIcons.CalendarToday),
                     contentDescription = null,

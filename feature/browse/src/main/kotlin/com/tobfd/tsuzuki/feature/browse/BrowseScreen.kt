@@ -21,7 +21,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -57,6 +57,7 @@ import com.tobfd.tsuzuki.core.designsystem.component.EmptyState
 import com.tobfd.tsuzuki.core.designsystem.component.ErrorState
 import com.tobfd.tsuzuki.core.designsystem.component.SectionHeader
 import com.tobfd.tsuzuki.core.designsystem.component.SegmentedToggle
+import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiLoadingIndicator
 import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiSearchField
 import com.tobfd.tsuzuki.core.designsystem.icon.TsuzukiIcons
 import com.tobfd.tsuzuki.core.designsystem.preview.ThemePreviews
@@ -435,7 +436,9 @@ private fun AppendError(error: Throwable, onRetry: () -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        TextButton(onClick = onRetry) { Text(stringResource(DesignR.string.designsystem_retry)) }
+        TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
+            Text(stringResource(DesignR.string.designsystem_retry))
+        }
     }
 }
 
@@ -447,7 +450,7 @@ private fun CenteredProgress() {
             .padding(TsuzukiSpacing.extraLarge),
         contentAlignment = Alignment.Center
     ) {
-        CircularProgressIndicator()
+        TsuzukiLoadingIndicator()
     }
 }
 

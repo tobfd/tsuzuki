@@ -53,6 +53,7 @@ import com.tobfd.tsuzuki.core.designsystem.component.StatusChip
 import com.tobfd.tsuzuki.core.designsystem.component.StatusDot
 import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiBackTopBar
 import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiBanner
+import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiLoadingIndicator
 import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiLogo
 import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiSearchField
 import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiTopBar
@@ -152,6 +153,7 @@ fun CatalogScreen(
             item { CatalogSection(R.string.catalog_section_score_text) { ScoreSamples() } }
             item { CatalogSection(R.string.catalog_section_section_header) { SectionHeaderSamples() } }
             item { CatalogSection(R.string.catalog_section_progress_button) { ProgressButtonSamples() } }
+            item { CatalogSection(R.string.catalog_section_loading_indicator) { TsuzukiLoadingIndicator() } }
             item { CatalogSection(R.string.catalog_section_media_cover) { MediaCoverSamples() } }
             item { CatalogSection(R.string.catalog_section_segmented_toggle) { SegmentedToggleSamples() } }
             item {

@@ -11,6 +11,7 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigation.BackNavigationBehavior
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
@@ -297,13 +298,14 @@ fun AppShell(
     SideEffect { visibleContentKeys.value = visibleEntries.map { it.contentKey } }
 
     CompositionLocalProvider(LocalShellChrome provides chrome) {
+        val navigationSuiteType = navigationSuiteType()
         NavigationSuiteScaffold(
             modifier = modifier,
-            layoutType = navigationSuiteType(),
-            navigationSuiteItems = {
+            navigationSuiteType = navigationSuiteType,
+            navigationItems = {
                 TopLevelTab.entries.forEach { tab ->
                     val selected = tab == navigator.currentTab
-                    item(
+                    NavigationSuiteItem(
                         selected = selected,
                         onClick = { navigator.selectTab(tab) },
                         icon = {
@@ -312,7 +314,8 @@ fun AppShell(
                                 contentDescription = null
                             )
                         },
-                        label = { Text(stringResource(tab.label)) }
+                        label = { Text(stringResource(tab.label)) },
+                        navigationSuiteType = navigationSuiteType
                     )
                 }
             }
@@ -355,18 +358,19 @@ fun AppShell(
 }
 
 /**
- * Bottom bar on compact widths, rail from medium width on (docs/ROADMAP.md, M3). Unlike the library
- * default this also uses the rail on phones in landscape, where a bottom bar would take a large part
- * of the low window height. Tabletop posture keeps the bar.
+ * M3 Expressive navigation (material3 1.5): the short navigation bar on compact widths, the collapsed
+ * wide navigation rail from medium width on (docs/ROADMAP.md, M3). Unlike the library default this
+ * also uses the rail on phones in landscape, where a bottom bar would take a large part of the low
+ * window height. Tabletop posture keeps the bar.
  */
 @Composable
 private fun navigationSuiteType(): NavigationSuiteType {
     val adaptiveInfo = currentWindowAdaptiveInfoV2()
     val wide = adaptiveInfo.windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
     return if (wide && !adaptiveInfo.windowPosture.isTabletop) {
-        NavigationSuiteType.NavigationRail
+        NavigationSuiteType.WideNavigationRailCollapsed
     } else {
-        NavigationSuiteType.NavigationBar
+        NavigationSuiteType.ShortNavigationBarCompact
     }
 }
 

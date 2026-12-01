@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -91,8 +92,16 @@ private fun NotificationsHintDialog(onAllow: () -> Unit, onLater: () -> Unit) {
         icon = { Icon(painterResource(R.drawable.ic_stat_tsuzuki), contentDescription = null) },
         title = { Text(stringResource(R.string.alerts_hint_title)) },
         text = { Text(stringResource(R.string.alerts_hint_text)) },
-        confirmButton = { TextButton(onClick = onAllow) { Text(stringResource(R.string.alerts_hint_allow)) } },
-        dismissButton = { TextButton(onClick = onLater) { Text(stringResource(R.string.alerts_hint_later)) } }
+        confirmButton = {
+            TextButton(onClick = onAllow, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.alerts_hint_allow))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onLater, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.alerts_hint_later))
+            }
+        }
     )
 }
 

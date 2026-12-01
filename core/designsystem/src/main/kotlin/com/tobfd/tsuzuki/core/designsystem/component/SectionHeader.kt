@@ -2,6 +2,7 @@ package com.tobfd.tsuzuki.core.designsystem.component
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,7 +31,7 @@ fun SectionHeader(title: String, modifier: Modifier = Modifier, onSeeAllClick: (
                 .semantics { heading() }
         )
         if (onSeeAllClick != null) {
-            TextButton(onClick = onSeeAllClick) {
+            TextButton(onClick = onSeeAllClick, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.designsystem_see_all))
             }
         }

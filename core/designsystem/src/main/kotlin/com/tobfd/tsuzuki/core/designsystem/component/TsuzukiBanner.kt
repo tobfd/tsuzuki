@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -63,7 +64,11 @@ fun TsuzukiBanner(
                 )
             }
             if (actionLabel != null && onAction != null) {
-                TextButton(onClick = onAction, modifier = Modifier.align(Alignment.End)) {
+                TextButton(
+                    onClick = onAction,
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.align(Alignment.End)
+                ) {
                     Text(actionLabel)
                 }
             }

@@ -15,9 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -156,8 +156,8 @@ private fun LoginActions(uiState: LoginUiState, onLogInClick: () -> Unit, onBrow
         }
         Button(
             onClick = onLogInClick,
+            shapes = ButtonDefaults.shapes(),
             enabled = !uiState.loggingIn,
-            shape = CircleShape,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = TsuzukiSizes.primaryButtonHeight)
@@ -175,7 +175,7 @@ private fun LoginActions(uiState: LoginUiState, onLogInClick: () -> Unit, onBrow
             }
         }
         Spacer(Modifier.height(TsuzukiSpacing.small))
-        TextButton(onClick = onBrowseAsGuestClick, enabled = !uiState.loggingIn) {
+        TextButton(onClick = onBrowseAsGuestClick, shapes = ButtonDefaults.shapes(), enabled = !uiState.loggingIn) {
             Text(stringResource(R.string.auth_browse_as_guest))
         }
         Spacer(Modifier.height(TsuzukiSpacing.large))

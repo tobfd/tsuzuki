@@ -13,7 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -51,6 +51,7 @@ import com.tobfd.tsuzuki.core.designsystem.component.EmptyState
 import com.tobfd.tsuzuki.core.designsystem.component.ErrorState
 import com.tobfd.tsuzuki.core.designsystem.component.TabPager
 import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiBackTopBar
+import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiLoadingIndicator
 import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiPullToRefresh
 import com.tobfd.tsuzuki.core.designsystem.component.rememberTabPagerState
 import com.tobfd.tsuzuki.core.designsystem.icon.TsuzukiIcons
@@ -333,14 +334,16 @@ private fun AppendError(error: Throwable, onRetry: () -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        TextButton(onClick = onRetry) { Text(stringResource(DesignR.string.designsystem_retry)) }
+        TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
+            Text(stringResource(DesignR.string.designsystem_retry))
+        }
     }
 }
 
 @Composable
 private fun CenteredProgress(modifier: Modifier = Modifier.fillMaxSize()) {
     Box(modifier = modifier.padding(TsuzukiSpacing.extraLarge), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator()
+        TsuzukiLoadingIndicator()
     }
 }
 

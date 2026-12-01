@@ -27,7 +27,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -77,6 +77,7 @@ import com.tobfd.tsuzuki.core.designsystem.component.SegmentedToggle
 import com.tobfd.tsuzuki.core.designsystem.component.StatusDot
 import com.tobfd.tsuzuki.core.designsystem.component.TabPager
 import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiBackTopBar
+import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiLoadingIndicator
 import com.tobfd.tsuzuki.core.designsystem.component.TsuzukiPullToRefresh
 import com.tobfd.tsuzuki.core.designsystem.component.rememberTabPagerState
 import com.tobfd.tsuzuki.core.designsystem.icon.TsuzukiIcons
@@ -270,7 +271,7 @@ internal fun ProfileContent(
 
     Box(modifier = modifier.fillMaxSize()) {
         when (state) {
-            ProfileUiState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+            ProfileUiState.Loading -> TsuzukiLoadingIndicator(Modifier.align(Alignment.Center))
 
             is ProfileUiState.Error -> ErrorState(
                 title = stringResource(R.string.profile_error_title),
@@ -476,9 +477,11 @@ private fun Header(state: ProfileUiState.Content, side: PaddingValues, onToggleF
             }
             if (!state.isOwn) {
                 if (state.isFollowing) {
-                    FilledTonalButton(onClick = onToggleFollow) { Text(stringResource(R.string.profile_following)) }
+                    FilledTonalButton(onClick = onToggleFollow, shapes = ButtonDefaults.shapes()) {
+                        Text(stringResource(R.string.profile_following))
+                    }
                 } else {
-                    Button(onClick = onToggleFollow) {
+                    Button(onClick = onToggleFollow, shapes = ButtonDefaults.shapes()) {
                         Icon(painterResource(TsuzukiIcons.PersonAdd), contentDescription = null)
                         Spacer(Modifier.size(TsuzukiSpacing.small))
                         Text(stringResource(R.string.profile_follow))
@@ -501,10 +504,14 @@ private fun Header(state: ProfileUiState.Content, side: PaddingValues, onToggleF
 @Composable
 private fun ListButtons(onOpenList: (MediaType) -> Unit, modifier: Modifier = Modifier) {
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(TsuzukiSpacing.small)) {
-        OutlinedButton(onClick = { onOpenList(MediaType.ANIME) }, modifier = Modifier.weight(1f)) {
+        OutlinedButton(onClick = {
+            onOpenList(MediaType.ANIME)
+        }, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f)) {
             Text(stringResource(R.string.profile_anime_list))
         }
-        OutlinedButton(onClick = { onOpenList(MediaType.MANGA) }, modifier = Modifier.weight(1f)) {
+        OutlinedButton(onClick = {
+            onOpenList(MediaType.MANGA)
+        }, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f)) {
             Text(stringResource(R.string.profile_manga_list))
         }
     }
@@ -755,7 +762,7 @@ private fun LazyListScope.social(
     when (val list = state.followLists[state.followList]) {
         null, FollowListState.Loading -> item(key = "socialLoading") {
             Box(Modifier.fillMaxWidth().padding(TsuzukiSpacing.extraLarge), Alignment.Center) {
-                CircularProgressIndicator()
+                TsuzukiLoadingIndicator()
             }
         }
 
@@ -792,7 +799,9 @@ private fun LazyListScope.social(
                 state.profile.siteUrl?.let { url ->
                     item(key = "socialMore") {
                         val uriHandler = LocalUriHandler.current
-                        TextButton(onClick = { uriHandler.openUri(url) }, modifier = Modifier.padding(side)) {
+                        TextButton(onClick = {
+                            uriHandler.openUri(url)
+                        }, shapes = ButtonDefaults.shapes(), modifier = Modifier.padding(side)) {
                             Text(stringResource(R.string.profile_social_more))
                         }
                     }

@@ -193,7 +193,7 @@ Formerly M13 after v1; moved into v1 before M12 on 2026-09-30. Jetpack Glance (l
 - [ ] Accessibility pass: TalkBack on every screen and widget, font scale 200 %, contrast in both color sources. (Done on the emulator: a scan of every reachable screen for unnamed buttons and touch targets under 48 dp (one unnamed cover button in the feed fixed), all screens and the widgets at 200 % (names on the detail page now wrap, the Next episode widget counts rows by text size), and `ContrastTest` for AniList blue, pure black and the status colors (dynamic color keeps its contrast by construction). Open: a hands-on TalkBack run on the phone.)
 - [x] Large screens: re-check the Tablet package's layouts with M10/M11's new screens and the widgets' sizes (tablet + foldable emulator), no orientation lock warnings. (Notifications, settings and licenses keep their reading width; the widgets fill wide cells. Found and fixed: back from a detail pane also closed the list pane beside it and landed on Home (`BackNavigationBehavior.PopLatest`). No activity locks its orientation.)
 - [x] Performance: Baseline Profile, R8 full mode, no jank in list scroll (check with Macrobenchmark or at least the profiler); widget updates stay cheap (no work on the main thread, no updates beyond the planned ones). (Release builds run R8 in full mode (APK 9.2 MB). New `:baselineprofile` module: a guest journey (start, Home, Browse, detail) generates the baseline profile and the cold start alone the startup profile R8 uses for the DEX layout (the emulator needs network, or the journey never reaches the detail page), `AppBenchmarks` measures cold start and scrolling with and without it. Widgets render in Glance's worker and are redrawn only when their data changes; see the M12 PR for the emulator numbers.)
-- [ ] M3 Expressive motion: switch the theme to `MaterialExpressiveTheme` / `MotionScheme.expressive()` once material3 1.5 is stable. M1 stays on stable material3 1.4.0, where these APIs are internal (decided 2026-09-28: no alpha).
+- [x] M3 Expressive motion: switch the theme to `MaterialExpressiveTheme` / `MotionScheme.expressive()` once material3 1.5 is stable. M1 stays on stable material3 1.4.0, where these APIs are internal (decided 2026-09-28: no alpha). (Done in the Material 3 Expressive package with material3 1.5.0.)
 - [x] APK size: measure the bundled Google Sans Flex (about 4 MB, unmodified since M1) and decide whether to subset it; a subset is a Modified Version under the font's trademark notes. (Measured 2026-10-01: 4.15 MB, 2.4 MB compressed, about a quarter of the 9.2 MB release APK. Decision: keep it unmodified.)
 - [x] Final app icon and themed icon. (The current 続 icon with its monochrome layer stays, 2026-10-01; the three proposals were dropped.)
 - [ ] Crash-free run through all screens and widgets with airplane mode toggled. (Done on the emulator with the minified build as a guest, online and offline, and with the debug build's sample session and widgets offline: no crash. Open: the logged-in run on the phone.)
@@ -205,7 +205,7 @@ Formerly M13 after v1; moved into v1 before M12 on 2026-09-30. Jetpack Glance (l
 
 **Done when:** v1 has been the only AniList app in daily use for a week.
 
-**Status:** v1 is feature complete. The week test runs from 2026-10-01: Tsuzuki is the only AniList app in daily use; the open boxes above (a hands-on TalkBack run, the logged-in airplane mode run, expressive motion once material3 1.5 is stable) happen along the way.
+**Status:** v1 is feature complete. The week test runs from 2026-10-01: Tsuzuki is the only AniList app in daily use; the open boxes above (a hands-on TalkBack run, the logged-in airplane mode run) happen along the way.
 
 ---
 
@@ -252,3 +252,18 @@ Added on 2026-10-01.
 - [x] README: shields.io badges in Markdown (`for-the-badge`; release, CI, license, Min SDK read from the version catalog, where the SDK levels now live), tech stack checked against the catalog and the code.
 - [x] Update check against GitHub Releases: at most once a day at app start (not in debug builds), a card on Home with Download (browser), Settings > About with a manual check and the automatic switch, off with `-Ptsuzuki.updateCheck=false` (docs/RELEASING.md).
 - [ ] First release v1.0.0 (maintainer: keystore, secrets, tag).
+
+## Material 3 Expressive (after v1)
+
+Added on 2026-11-30, once material3 1.5.0 (Compose BOM 2026.11.01) made M3 Expressive stable: use the native Material 3 components wherever 1.5 has one.
+
+- [x] Theme: `MaterialExpressiveTheme` with `MotionScheme.expressive()`; screen transitions keep `TsuzukiTransitions`.
+- [x] Navigation: the short navigation bar on phones and the collapsed wide navigation rail from medium width on (`NavigationSuiteScaffold`).
+- [x] Loading: `TsuzukiLoadingIndicator` (M3 `LoadingIndicator`) for every loading screen and section, the contained loading indicator for pull to refresh; buttons keep their small spinner.
+- [x] `SegmentedToggle` as a connected button group (`ToggleButton`), replacing segmented buttons.
+- [x] Every M3 button morphs its corners while pressed (`ButtonDefaults.shapes()`).
+- [x] Settings rows as segmented list items in groups, like Android 16's settings (checked with TalkBack semantics and rendered in light, dark and pure black).
+- [ ] Checked on a real phone with the preview APK.
+
+Left as they are: the +1 button (the signature component with its own spring, `docs/DESIGN.md`, Motion and feel), the cover cards, the swipeable tab pager, and `MaterialShapes` (still experimental in 1.5.0).
+

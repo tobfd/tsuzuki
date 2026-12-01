@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -50,7 +51,7 @@ fun PlaceholderContent(
             )
         }
         items(links, key = { it.label }) { link ->
-            OutlinedButton(onClick = link.onClick) {
+            OutlinedButton(onClick = link.onClick, shapes = ButtonDefaults.shapes()) {
                 Text(link.label)
             }
         }

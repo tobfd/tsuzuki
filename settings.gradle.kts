@@ -23,6 +23,16 @@ dependencyResolutionManagement {
     }
 }
 
+// GitHub code scanning (CodeQL, default setup) reads Kotlin only from compile tasks that really run.
+// Its dependency caching restores Gradle's build cache, so modules that didn't change came FROM-CACHE
+// and were missing from the analysis (core:network, core:datastore, core:data, core:database). While
+// CodeQL traces the build (it sets CODEQL_EXTRACTOR_JAVA_ROOT), the local build cache stays off.
+buildCache {
+    local {
+        isEnabled = System.getenv("CODEQL_EXTRACTOR_JAVA_ROOT") == null
+    }
+}
+
 rootProject.name = "Tsuzuki"
 include(":app")
 include(":baselineprofile")

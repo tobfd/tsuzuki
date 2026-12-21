@@ -117,6 +117,7 @@ fun SettingsScreen(
             onTitleLanguageChange = viewModel::onTitleLanguageChange,
             onScoreFormatChange = viewModel::onScoreFormatChange,
             onAdultContentChange = viewModel::onAdultContentChange,
+            onSyncLists = viewModel::onSyncLists,
             onLogOut = onLogOut,
             onOpenNotificationSettings = {
                 // The channels are the only switches (docs/ROADMAP.md, Android notifications).
@@ -143,6 +144,7 @@ internal class SettingsActions(
     val onTitleLanguageChange: (TitleLanguage) -> Unit = {},
     val onScoreFormatChange: (ScoreFormat) -> Unit = {},
     val onAdultContentChange: (Boolean) -> Unit = {},
+    val onSyncLists: () -> Unit = {},
     val onLogOut: () -> Unit = {},
     val onOpenNotificationSettings: () -> Unit = {},
     val onCheckForUpdates: () -> Unit = {},
@@ -406,6 +408,22 @@ private fun ContentSection(state: SettingsUiState, actions: SettingsActions) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = TsuzukiSpacing.screenMargin, vertical = TsuzukiSpacing.small)
         )
+        // Its own group: the note above is about the AniList options only.
+        SettingsGroup {
+            val sync = state.listSync
+            ClickableRow(
+                title = stringResource(R.string.settings_sync_lists),
+                supporting = when (sync) {
+                    ListSync.Idle -> stringResource(R.string.settings_sync_lists_idle)
+                    ListSync.Syncing -> stringResource(R.string.settings_sync_lists_syncing)
+                    ListSync.Synced -> stringResource(R.string.settings_sync_lists_synced)
+                    is ListSync.Failed -> stringResource(R.string.settings_sync_lists_failed, sync.error.message())
+                },
+                enabled = sync != ListSync.Syncing,
+                onClick = actions.onSyncLists,
+                position = RowPosition(index = 0, count = 1)
+            )
+        }
     }
     if (choosingFormat) {
         ChoiceDialog(

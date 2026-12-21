@@ -28,7 +28,7 @@ Source: docs.anilist.co (read 2026-09-28). Official docs: https://docs.anilist.c
   - At most 2 requests in flight and at least ~300 ms between request starts (burst limiter).
   - On 429: block all requests until `Retry-After` has passed, then retry the request once. Surface `AppError.RateLimited` so the UI can show "AniList is busy, retrying in 30 s".
   - Log remaining quota in debug builds.
-- Budget per screen (keep to it): Home 1 (+1 per extra feed page), Lists 0 (Room; sync = 1 per type per chunk), Detail 1, Browse 1 per results page, Profile 1, Notifications 1 per page, Settings 0 (+1 per change). Widgets: see Widgets below.
+- Budget per screen (keep to it): Home 1 (+1 per extra feed page), Lists 0 (Room; sync = 1 per type per chunk), Detail 1, Browse 1 per results page, Profile 1, Notifications 1 per page, Settings 0 (+1 per change; "Sync lists now" is one list sync). Widgets: see Widgets below.
 - Search: debounce 400 ms, min 2 characters, cancel in-flight searches when the text changes.
 
 ## Errors

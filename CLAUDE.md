@@ -143,7 +143,7 @@ Dependency rules: `feature/*` depends on `core/*` only, never on another feature
 - Room holds the viewer's full anime and manga list (entries + a compact media row: id, titles, cover, format, episodes/chapters, status, next airing episode).
 - Lists tab and Home "In Progress" read **only** from Room, so they render instantly and offline.
 - Every change (+1, status, score, editor save, delete) is written to Room immediately (optimistic), then appended to a `pending_mutation` table. A WorkManager job (network constraint, exponential backoff) sends them in order. On a validation error the local change is rolled back and the user sees why.
-- Full list refresh (`MediaListCollection`) on app start if older than 15 minutes, on pull to refresh, and via a periodic worker (every 6 hours, unmetered not required).
+- Full list refresh (`MediaListCollection`) on app start if older than 15 minutes, on pull to refresh, on "Sync lists now" in Settings, and via a periodic worker (every 6 hours, unmetered not required).
 - In code (since M4): `ListRepository` in `core/data` is the only entry point. `ListMutationSender` sends the queue oldest first, all queued changes of one entry as one `SaveMediaListEntry` (a +1 undone before sending sends nothing) and rolls rejected ones back from the `previous` snapshot stored with each change. `ListWorkScheduler` runs it through WorkManager (`ListMutationWorker`, `ListSyncWorker`, Hilt worker factory in `TsuzukiApplication`). A sync never overwrites entries whose changes are still queued. Logout clears the whole database (`UserDataCleaner`).
 
 ### Widgets (since the Widgets package)

@@ -267,3 +267,12 @@ Added on 2026-11-30, once material3 1.5.0 (Compose BOM 2026.11.01) made M3 Expre
 
 Left as they are: the +1 button (the signature component with its own spring, `docs/DESIGN.md`, Motion and feel), the cover cards, the swipeable tab pager, and `MaterialShapes` (still experimental in 1.5.0).
 
+## Home tabs (after v1)
+
+Added on 2026-12-25 from [issue #19](https://github.com/tobfd/tsuzuki/issues/19): the feed was at the end of Home, a long way down, and refreshing it meant scrolling all the way back up.
+
+- [x] Home as two swipeable tabs, Overview (In Progress, Up next, Trending) and Activity (the feed), with the pager from M12. The bottom navigation keeps its four tabs (`docs/PRODUCT.md`, D4). Guests keep one page: Trending and the global feed.
+- [x] Pull to refresh on Activity loads only the feed; on Overview the lists, trending and the feed. Still one `Home` request for both tabs.
+- [x] Tests: the ViewModel, and the tabs, swiping, pull to refresh and the guest page as Compose tests on Robolectric (`HomePagesTest`).
+- [ ] Checked on a real phone with the preview APK.
+- [ ] Product image of Home taken again with the tabs (`docs/images`).

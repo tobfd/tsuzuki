@@ -28,7 +28,7 @@ Source: docs.anilist.co (read 2026-09-28). Official docs: https://docs.anilist.c
   - At most 2 requests in flight and at least ~300 ms between request starts (burst limiter).
   - On 429: block all requests until `Retry-After` has passed, then retry the request once. Surface `AppError.RateLimited` so the UI can show "AniList is busy, retrying in 30 s".
   - Log remaining quota in debug builds.
-- Budget per screen (keep to it): Home 1 (+1 per extra feed page), Lists 0 (Room; sync = 1 per type per chunk), Detail 1, Browse 1 per results page, Profile 1, Notifications 1 per page, Settings 0 (+1 per change; "Sync lists now" is one list sync). Widgets: see Widgets below.
+- Budget per screen (keep to it): Home 1 for both tabs (+1 per extra feed page), Lists 0 (Room; sync = 1 per type per chunk), Detail 1, Browse 1 per results page, Profile 1, Notifications 1 per page, Settings 0 (+1 per change; "Sync lists now" is one list sync). Widgets: see Widgets below.
 - Search: debounce 400 ms, min 2 characters, cancel in-flight searches when the text changes.
 
 ## Errors
@@ -49,7 +49,7 @@ Source: docs.anilist.co (read 2026-09-28). Official docs: https://docs.anilist.c
 - `Page(page, perPage)` wraps list fields; one list field per `Page`. `perPage` max 50 (larger values are capped).
 - **Only `pageInfo.hasNextPage` is reliable.** Do not request or show `total`, `lastPage` or "page X of Y".
 - Paging 3 key = page number, start at 1, next key = page + 1 while `hasNextPage`.
-- The Home feed does not use Paging 3: 25 per page (`Home` for page 1, `ActivityFeed` after that), and the next page only when the user taps "Load more". Activities already shown are left out when a page repeats them (new activities push older ones onto the next page).
+- The Home feed does not use Paging 3: 25 per page (`Home` for page 1, `ActivityFeed` after that), and the next page only when the user taps "Load more". Home's two tabs share the one `Home` request (trending for Overview, the feed's first page for Activity), so switching tabs asks nothing. Pull to refresh repeats it; on Overview it also syncs the lists, on Activity it doesn't. Activities already shown are left out when a page repeats them (new activities push older ones onto the next page).
 - Several `Page`s in one query are fine with aliases (see `Home`, `BrowseHome`).
 
 ## Lists

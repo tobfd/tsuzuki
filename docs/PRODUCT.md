@@ -20,7 +20,7 @@ Decided during planning (2026-09-28). Changing any of these needs the maintainer
 | Screen | Content |
 |---|---|
 | Login | "Log in with AniList" (Custom Tab, implicit grant). "Browse without an account" enters guest mode (Browse, Detail, character/staff only). |
-| Home | "In Progress" carousel with +1, "Up next from Planning", activity feed (Following / Global) with like, Trending row. Bell and avatar in the top bar. |
+| Home | Two tabs at the top: Overview ("In Progress" carousel with +1, "Up next from Planning", Trending row) and Activity (feed, Following / Global, with like). Guests: one page, Trending above the global feed. Bell and avatar in the top bar. (Tabs added on 2026-12-25, issue #19; the bottom navigation stays at 4 tabs, D4.) |
 | Lists | Anime / Manga toggle, status tabs with counts incl. custom lists, sort + filter, +1 per row, auto-complete at the last episode with Undo, list editor bottom sheet (status, progress, score, dates, rewatches, notes, private, custom lists), remove. |
 | Browse | Search with filters (format, status, season, year, genres, tags, sort), quick chips (Trending, Top 100, This season, Top movies, Top manhwa), Trending and Newly added rows. |
 | Media detail | Banner, cover, score, ranking, list button (opens editor), favourite, share, description, genres and tags, info, where to watch, relations, characters with voice actors, staff, trailer, status and score distribution, following, recommendations. |

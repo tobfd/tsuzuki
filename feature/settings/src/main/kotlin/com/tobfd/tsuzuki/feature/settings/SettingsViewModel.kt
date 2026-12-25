@@ -3,6 +3,7 @@ package com.tobfd.tsuzuki.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tobfd.tsuzuki.core.common.AppError
+import com.tobfd.tsuzuki.core.data.list.ListRepository
 import com.tobfd.tsuzuki.core.data.session.SessionRepository
 import com.tobfd.tsuzuki.core.data.settings.AniListOptionsChange
 import com.tobfd.tsuzuki.core.data.settings.SettingsRepository
@@ -40,9 +41,22 @@ data class SettingsUiState(
     val options: ViewerOptions? = null,
     /** True while a change is on its way to AniList; the AniList controls wait for it. */
     val savingOptions: Boolean = false,
+    /** "Sync lists now"; only shown when logged in. */
+    val listSync: ListSync = ListSync.Idle,
     /** The GitHub update check; null in builds without it. */
     val updates: UpdateSettings? = null
 )
+
+/** The state of the manual list sync. */
+sealed interface ListSync {
+    data object Idle : ListSync
+
+    data object Syncing : ListSync
+
+    data object Synced : ListSync
+
+    data class Failed(val error: AppError) : ListSync
+}
 
 /** Settings > About: the manual check and the automatic one. */
 data class UpdateSettings(val autoCheck: Boolean = true, val check: UpdateCheck = UpdateCheck.Idle)
@@ -72,10 +86,12 @@ sealed interface SettingsEvent {
 class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     sessionRepository: SessionRepository,
-    private val updateRepository: UpdateRepository
+    private val updateRepository: UpdateRepository,
+    private val listRepository: ListRepository
 ) : ViewModel() {
 
     private val pending = MutableStateFlow<ViewerOptions?>(null)
+    private val listSync = MutableStateFlow<ListSync>(ListSync.Idle)
     private val updateCheck = MutableStateFlow<UpdateCheck>(UpdateCheck.Idle)
     private val updates: Flow<UpdateSettings?> = if (updateRepository.isEnabled) {
         combine(updateRepository.autoCheck, updateCheck, ::UpdateSettings)
@@ -90,14 +106,16 @@ class SettingsViewModel @Inject constructor(
         settingsRepository.appearance,
         sessionRepository.session,
         pending,
-        updates
-    ) { appearance, session, pending, updates ->
+        updates,
+        listSync
+    ) { appearance, session, pending, updates, listSync ->
         val viewer = (session as? SessionState.LoggedIn)?.viewer
         SettingsUiState(
             appearance = appearance,
             viewer = viewer,
             options = viewer?.let { pending ?: it.options },
             savingOptions = pending != null,
+            listSync = listSync,
             updates = updates
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
@@ -112,6 +130,21 @@ class SettingsViewModel @Inject constructor(
 
     fun onPureBlackChange(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setPureBlack(enabled) }
+    }
+
+    /**
+     * "Sync lists now": like pull to refresh, sends waiting changes and loads both lists whatever their
+     * age; the result shows in the row.
+     */
+    fun onSyncLists() {
+        if (listSync.value == ListSync.Syncing) return
+        listSync.value = ListSync.Syncing
+        viewModelScope.launch {
+            listSync.value = listRepository.refresh(force = true).fold(
+                onSuccess = { ListSync.Synced },
+                onFailure = { ListSync.Failed(it as? AppError ?: AppError.Unknown(it.message, it)) }
+            )
+        }
     }
 
     /** "Check for updates": one request to GitHub, the result shows in the row. */

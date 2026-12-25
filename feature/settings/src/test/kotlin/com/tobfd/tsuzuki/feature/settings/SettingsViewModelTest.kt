@@ -10,6 +10,7 @@ import com.tobfd.tsuzuki.core.model.AppearanceSettings
 import com.tobfd.tsuzuki.core.model.ScoreFormat
 import com.tobfd.tsuzuki.core.model.SessionState
 import com.tobfd.tsuzuki.core.model.TitleLanguage
+import com.tobfd.tsuzuki.core.testing.FakeListRepository
 import com.tobfd.tsuzuki.core.testing.FakeSessionRepository
 import com.tobfd.tsuzuki.core.testing.FakeSettingsRepository
 import com.tobfd.tsuzuki.core.testing.FakeUpdateRepository
@@ -35,9 +36,10 @@ class SettingsViewModelTest {
     private val settings = FakeSettingsRepository()
     private val session = FakeSessionRepository(SessionState.LoggedIn(SampleData.viewer, SampleData.tokenExpiry))
     private val updates = FakeUpdateRepository()
+    private val lists = FakeListRepository()
 
     private fun TestScope.viewModel(): SettingsViewModel =
-        SettingsViewModel(settings, session, updates).also { viewModel ->
+        SettingsViewModel(settings, session, updates, lists).also { viewModel ->
             backgroundScope.launch { viewModel.uiState.collect {} }
             runCurrent()
         }
@@ -112,6 +114,40 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun syncLists_forcesOneSyncAndShowsTheResult() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        lists.refreshGate = gate
+        val viewModel = viewModel()
+        assertEquals(ListSync.Idle, viewModel.uiState.value.listSync)
+
+        viewModel.onSyncLists()
+        runCurrent()
+        assertEquals(ListSync.Syncing, viewModel.uiState.value.listSync)
+        // A second tap while syncing does nothing.
+        viewModel.onSyncLists()
+        gate.complete(Unit)
+        runCurrent()
+
+        assertEquals(listOf(true), lists.refreshCalls)
+        assertEquals(ListSync.Synced, viewModel.uiState.value.listSync)
+    }
+
+    @Test
+    fun syncLists_failure_isShown_andCanBeRetried() = runTest {
+        val viewModel = viewModel()
+        lists.refreshResult = Result.failure(AppError.Offline)
+
+        viewModel.onSyncLists()
+        runCurrent()
+        assertEquals(ListSync.Failed(AppError.Offline), viewModel.uiState.value.listSync)
+
+        lists.refreshResult = Result.success(Unit)
+        viewModel.onSyncLists()
+        runCurrent()
+        assertEquals(ListSync.Synced, viewModel.uiState.value.listSync)
+    }
+
+    @Test
     fun checkForUpdates_showsTheResult() = runTest {
         val viewModel = viewModel()
         updates.checkResult = Result.success(AppUpdate("1.1.0", "https://github.com/tobfd/tsuzuki/releases/tag/v1.1.0"))
@@ -150,7 +186,7 @@ class SettingsViewModelTest {
 
     @Test
     fun buildWithoutUpdateCheck_hasNoUpdateRows() = runTest {
-        val viewModel = SettingsViewModel(settings, session, FakeUpdateRepository(isEnabled = false))
+        val viewModel = SettingsViewModel(settings, session, FakeUpdateRepository(isEnabled = false), lists)
         backgroundScope.launch { viewModel.uiState.collect {} }
         runCurrent()
         assertEquals(null, viewModel.uiState.value.updates)

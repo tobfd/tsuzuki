@@ -11,6 +11,7 @@ import com.tobfd.tsuzuki.core.model.MediaListEntry
 import com.tobfd.tsuzuki.core.model.MediaListStatus
 import com.tobfd.tsuzuki.core.model.MediaType
 import java.time.LocalDate
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -32,6 +33,9 @@ class FakeListRepository(
     val changeStates = mutableMapOf<Long, MutableStateFlow<ChangeState>>()
 
     var refreshResult: Result<Unit> = Result.success(Unit)
+
+    /** Holds [refresh] back until completed, to test the state while syncing. */
+    var refreshGate: CompletableDeferred<Unit>? = null
     val refreshCalls = mutableListOf<Boolean>()
     val deleted = mutableListOf<Int>()
     val updates = mutableListOf<Pair<Int, EntryChanges>>()
@@ -58,6 +62,7 @@ class FakeListRepository(
 
     override suspend fun refresh(force: Boolean): Result<Unit> {
         refreshCalls += force
+        refreshGate?.await()
         return refreshResult
     }
 

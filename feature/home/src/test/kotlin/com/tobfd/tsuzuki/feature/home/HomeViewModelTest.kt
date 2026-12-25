@@ -261,6 +261,57 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun refreshFeed_loadsTheFirstFeedPageOnly_withoutSyncingTheLists() = runTest {
+        home.pages[1] = activities(1..25)
+        val viewModel = viewModel()
+        state(viewModel)
+        home.pageRequests.clear()
+
+        viewModel.onRefreshFeed()
+        runCurrent()
+
+        assertEquals(listOf(PageRequest(FeedScope.Following, 1, false)), home.pageRequests)
+        assertTrue(lists.refreshCalls.isEmpty())
+    }
+
+    @Test
+    fun refresh_ofAnEmptyFeed_showsItIsRefreshing_andKeepsWhatIsShown() = runTest {
+        home.failure = AppError.Offline
+        val viewModel = viewModel()
+        state(viewModel)
+        home.failure = null
+        home.pageGate = CompletableDeferred()
+
+        viewModel.onRefreshFeed()
+        runCurrent()
+        val refreshing = viewModel.uiState.value.feed
+        assertTrue(refreshing.isRefreshing)
+        assertFalse(refreshing.isLoading)
+        assertEquals(AppError.Offline, refreshing.error)
+
+        home.pageGate?.complete(Unit)
+        runCurrent()
+        val done = viewModel.uiState.value.feed
+        assertFalse(done.isRefreshing)
+        assertNull(done.error)
+    }
+
+    @Test
+    fun refresh_failingWithoutActivities_saysWhy() = runTest {
+        home.failure = AppError.Offline
+        val viewModel = viewModel()
+        state(viewModel)
+
+        viewModel.eventFlow.test {
+            viewModel.onRefresh()
+            assertEquals(HomeEvent.FeedFailed(AppError.Offline), awaitItem())
+        }
+        val feed = viewModel.uiState.value.feed
+        assertFalse(feed.isRefreshing)
+        assertEquals(AppError.Offline, feed.error)
+    }
+
+    @Test
     fun withLike_appliesTheTappedLike() {
         assertEquals(activity.copy(isLiked = true, likeCount = 5), activity.withLike(LikeState(true, 5)))
         assertEquals(activity, activity.withLike(null))

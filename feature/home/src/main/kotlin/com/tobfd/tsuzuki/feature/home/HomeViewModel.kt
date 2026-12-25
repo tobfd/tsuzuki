@@ -74,7 +74,7 @@ data class FeedUiState(
     val activities: ImmutableList<Activity> = persistentListOf(),
     /** The first page is loading and nothing is shown yet. */
     val isLoading: Boolean = true,
-    /** Pull to refresh while activities are shown. */
+    /** Pull to refresh; what is shown (cards, the empty text or the error) stays until it is done. */
     val isRefreshing: Boolean = false,
     val isLoadingMore: Boolean = false,
     val hasMore: Boolean = false,
@@ -83,6 +83,9 @@ data class FeedUiState(
 )
 
 data class HomeUiState(
+    /** False until the session and the lists in Room are read; nothing is drawn before that. */
+    val loaded: Boolean = false,
+    /** Guests get one page without tabs: trending above the global feed. */
     val isGuest: Boolean = false,
     val inProgress: ImmutableList<MediaListEntry> = persistentListOf(),
     val upNext: ImmutableList<MediaListEntry> = persistentListOf(),
@@ -100,7 +103,7 @@ sealed interface HomeEvent {
 
     data class LikeFailed(val error: AppError) : HomeEvent
 
-    /** Refreshing the feed or loading more failed while activities are shown. */
+    /** Pull to refresh failed, or loading more did. */
     data class FeedFailed(val error: AppError) : HomeEvent
 }
 
@@ -152,6 +155,7 @@ class HomeViewModel @Inject constructor(
             (feed, likes, update)
         ->
         HomeUiState(
+            loaded = true,
             isGuest = guest,
             inProgress = inProgressOf(entries).toImmutableList(),
             upNext = upNextOf(entries).toImmutableList(),
@@ -177,9 +181,10 @@ class HomeViewModel @Inject constructor(
     /**
      * Loads the feed's first page again. With [fromCache] (opening Home, another scope) the feed
      * starts over and shows the Apollo cache at once when it is there; then the network (one request:
-     * feed page and trending together). Later pages are dropped.
+     * feed page and trending together). Later pages are dropped. [byPull] is pull to refresh: what is
+     * shown stays, and the indicator at the top says that it loads.
      */
-    private fun loadFirstPage(scope: FeedScope, fromCache: Boolean) {
+    private fun loadFirstPage(scope: FeedScope, fromCache: Boolean, byPull: Boolean = false) {
         feedJob?.cancel()
         feedScope = scope
         if (fromCache) {
@@ -188,10 +193,10 @@ class HomeViewModel @Inject constructor(
         } else {
             feed.update {
                 it.copy(
-                    isLoading = it.activities.isEmpty(),
-                    isRefreshing = it.activities.isNotEmpty(),
+                    isLoading = it.isLoading || !byPull,
+                    isRefreshing = byPull,
                     isLoadingMore = false,
-                    error = null
+                    error = it.error.takeIf { byPull }
                 )
             }
         }
@@ -215,6 +220,7 @@ class HomeViewModel @Inject constructor(
     private suspend fun feedFailed(error: Throwable) {
         val appError = error as? AppError ?: AppError.Unknown(error.message)
         val shown = feed.value.activities.isNotEmpty()
+        val pulled = feed.value.isRefreshing
         feed.update {
             it.copy(
                 isLoading = false,
@@ -223,7 +229,7 @@ class HomeViewModel @Inject constructor(
                 error = appError.takeUnless { shown }
             )
         }
-        if (shown) events.send(HomeEvent.FeedFailed(appError))
+        if (shown || pulled) events.send(HomeEvent.FeedFailed(appError))
     }
 
     /** "Load more": the next page, added below. */
@@ -280,10 +286,18 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { listRepository.restore(before) }
     }
 
-    /** Pull to refresh: the lists (15-minute rule does not apply) and the feed from the network. */
+    /**
+     * Pull to refresh on Overview: the lists (15-minute rule does not apply) and the `Home` request, which
+     * brings trending and the feed together.
+     */
     fun onRefresh() {
-        loadFirstPage(feedScope, fromCache = false)
+        onRefreshFeed()
         viewModelScope.launch { listRepository.refresh(force = true) }
+    }
+
+    /** Pull to refresh on Activity: that one request, without syncing the lists. */
+    fun onRefreshFeed() {
+        loadFirstPage(feedScope, fromCache = false, byPull = true)
     }
 
     /** Optimistic: the heart changes at once and goes back if AniList says no. */

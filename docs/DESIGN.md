@@ -114,12 +114,16 @@ Centered stack on surface: 続 logo tile (primaryContainer, 28 dp radius), "Tsuz
 
 ### Home (tab)
 
-Top bar "Home" + bell + avatar. Scrolling column:
+Top bar "Home" + bell + avatar. Below it two swipeable tabs, Overview and Activity (since 2026-12-25; before, the feed was at the end of one long column), each with its own scroll position and pull to refresh. Home opens on Overview. Guests get no tabs but one scrolling page: Trending now, then the global feed under an "Activity" header.
+
+**Overview**, scrolling column:
 1. **In Progress**: section header with "See all" (→ Lists). Horizontal row of filled cards (M3 filled card, `surfaceContainerHighest`, shape large, 8 dp inner padding) around a 144 dp cover with its progress bar, title (2 lines, fixed 48 dp height), then a row with "x / y" and the +1 button (or "Completed" chip). No badge on the cover: it repeated "x / y" (the filled card was chosen and the badge dropped, 2026-10-01).
 2. **Up next from Planning**: up to 3 rows (40 × 56 cover, title, meta like "TV · 12 episodes · Airing"), trailing tonal "Start". Hidden when Planning is empty.
 3. **Trending now**: horizontal row of 120 dp covers with title and meta.
-4. **Activity**: header with a Following / Global toggle (guests: Global only, no toggle; switching keeps the toggle where it is on screen and loads the other feed right under it), then 25 `ActivityCard`s and below them a tonal "Load more" button that adds the next 25; while loading it shows a small spinner in place of its label (`ProgressButton`). Nothing loads on its own while scrolling. A failed "Load more" or refresh keeps the cards and says why in the snackbar; pull to refresh goes back to the first 25. Likes change at once and go back if AniList refuses.
+- Pull to refresh syncs the lists and loads trending and the feed. With nothing to show yet (no entries, no trending), the loading indicator or the error with Retry takes its place.
 - Tapping an In Progress card opens the list editor; +1 reaching the total offers Undo like on Lists.
+
+**Activity**: a Following / Global toggle at the top of the list (guests: Global only, no toggle; switching keeps the toggle where it is on screen and loads the other feed right under it), then 25 `ActivityCard`s and below them a tonal "Load more" button that adds the next 25; while loading it shows a small spinner in place of its label (`ProgressButton`). Nothing loads on its own while scrolling. A failed "Load more" or refresh keeps the cards and says why in the snackbar; pull to refresh loads only the feed, without syncing the lists, and goes back to the first 25. Likes change at once and go back if AniList refuses.
 
 ### Lists (tab)
 
@@ -187,7 +191,7 @@ Top bar "Home" + bell + avatar. Scrolling column:
 - **Notifications** (logged in only): one row "New episodes, activity, follows" / "Choose in Android's settings" that opens the app's Android notification settings; the channels there are the only switches.
 - **Account:** avatar, name, "Logged in with AniList", outlined "Log out" with a confirm dialog. Guests see "Log in with AniList" instead, and no title language or "Lists and content" (AniList options).
 - **About:** "Tsuzuki for AniList · 0.1.0", "Unofficial app. Not affiliated with AniList. Data from the AniList API.", "Check for updates" (supporting text: the result, "Up to date" or "v1.1.0 available · tap to download", which then opens the release page) and the switch "Check for updates automatically" ("At most once a day when the app starts"), both only in builds with the GitHub update check; Open-source licenses (a screen listing the shipped libraries by license, each license text expandable from the bundled assets).
-- **Home update card** (GitHub update check): a `secondaryContainer` card above In Progress, "Tsuzuki 1.1.0 is available" / "Get the new version on GitHub.", a "Download" text button (opens the release page in the browser) and a close icon button; gone for that version once closed or used.
+- **Home update card** (GitHub update check): a `secondaryContainer` card at the top of Overview (guests: above Trending now), "Tsuzuki 1.1.0 is available" / "Get the new version on GitHub.", a "Download" text button (opens the release page in the browser) and a close icon button; gone for that version once closed or used.
 - Pure black (AMOLED): in the dark theme `background`, `surface`, `surfaceDim` and `surfaceContainerLowest` are black and the other surface containers move towards black, keeping 60 % of their color (`design/tokens.json`, `color.pureBlack`). Works with both color sources.
 - Rows are M3 Expressive segmented list items (`SegmentedListItem`, the look of Android 16's settings): rows that belong together form a group with a small gap, round outer corners and smaller inner ones, on `surfaceContainer` against the `surface` background; the corners morph while pressed. A switch that is on doesn't color its row. No dividers.
 - The settings column is capped at the reading width on large screens.
